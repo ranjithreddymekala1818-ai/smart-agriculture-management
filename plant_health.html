@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Plant Health Checker | AgriSmart{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>🌿 Plant Health Checker</h1>
+    <p>Upload a plant photo and get helpful plant-health guidance.</p>
+</div>
+
+<div class="card">
+    <h2>Upload Plant Photo</h2>
+    <p>Choose a clear photo of a plant or leaf.</p>
+
+    <form method="POST" action="{{ url_for('plant_health') }}" enctype="multipart/form-data">
+
+        <label for="crop">Crop name</label>
+        <input type="text" id="crop" name="crop" placeholder="Example: Tomato" required>
+
+        <label for="photo">Select plant photo</label>
+        <input type="file" id="photo" name="photo" accept="image/png,image/jpeg,image/webp" required>
+
+        <label for="notes">Additional observations (optional)</label>
+        <textarea id="notes" name="notes" placeholder="Example: Yellow spots on leaves"></textarea>
+
+        <button type="submit">Upload Plant Photo</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Your Uploaded Plant Photos</h2>
+
+    {% if photos %}
+    {% for photo in photos %}
+    <div class="plant-photo-item">
+        <img src="{{ url_for('plant_photo', photo_id=photo.id) }}" alt="Uploaded plant photo"
+            style="max-width:250px; height:auto;">
+
+        <h3>{{ photo.crop }}</h3>
+        <p>{{ photo.notes or 'No additional observations.' }}</p>
+        <p><strong>Uploaded:</strong> {{ photo.created_at }}</p>
+    </div>
+    <hr>
+    {% endfor %}
+    {% else %}
+    <p>You have not uploaded any plant photos yet.</p>
+    {% endif %}
+</div>
+
+<p><strong>Note:</strong> Photo-based guidance is for preliminary screening only. It cannot replace a professional
+    agricultural diagnosis.</p>
+
+{% endblock %}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#166534">
+    <title>{% block title %}AgriSmart{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+</head>
+
+<body>
+
+    {% if session.get('user_id') %}
+    <aside class="sidebar">
+        <a class="brand" href="{{ url_for('dashboard') }}">
+            <span class="brand-icon">✳</span>
+            <span>Agri<span class="brand-light">Smart</span><small>FARM MANAGEMENT</small></span>
+        </a>
+
+        <div class="side-label">WORKSPACE</div>
+
+        <nav class="side-nav">
+            <a class="{% if request.endpoint=='dashboard' %}active{% endif %}"
+                href="{{ url_for('dashboard') }}"><span>▦</span> Overview</a>
+
+            <a class="{% if request.endpoint in ['records','add_record'] %}active{% endif %}"
+                href="{{ url_for('records') }}"><span>▤</span> Farm records</a>
+
+            <a class="{% if request.endpoint in ['monitoring','add_observation'] %}active{% endif %}"
+                href="{{ url_for('monitoring') }}"><span>◉</span> Soil & plant health</a>
+
+            <a class="{% if request.endpoint in ['activities','add_activity'] %}active{% endif %}"
+                href="{{ url_for('activities') }}"><span>✓</span> Farm activities</a>
+
+            <a class="{% if request.endpoint=='suggestions' %}active{% endif %}"
+                href="{{ url_for('suggestions') }}"><span>✧</span> Smart suggestions</a>
+
+            <a class="{% if request.endpoint=='plant_health' %}active{% endif %}"
+                href="{{ url_for('plant_health') }}"><span>🌿</span> Plant Health Checker</a>
+        </nav>
+
+        <div class="side-bottom">
+            <a href="{{ url_for('profile') }}">♙ &nbsp;My profile</a>
+            <form method="post" action="{{ url_for('logout') }}">
+                <button class="logout-link">↪ &nbsp;Log out</button>
+            </form>
+        </div>
+    </aside>
+    {% endif %}
+
+    <div class="main-shell {% if not session.get('user_id') %}no-sidebar{% endif %}">
+
+        {% if session.get('user_id') %}
+        <header class="topbar">
+            <div>
+                <span class="muted small-text">SMART AGRICULTURE MANAGEMENT</span>
+                <div class="top-title">Good day, {{ session.get('user_name','Farmer') }}</div>
+            </div>
+            <div class="top-right">
+                <span class="today-pill">● &nbsp;{{ now_date }}</span>
+                <div class="avatar">{{ session.get('user_name','F')[0]|upper }}</div>
+            </div>
+        </header>
+        {% endif %}
+
+        <main class="page-content">
+            {% with messages=get_flashed_messages(with_categories=true) %}
+            {% for category,message in messages %}
+            <div class="alert {{ category }}">
+                {{ message }}
+                <button type="button" class="alert-close" onclick="this.parentElement.remove()">×</button>
+            </div>
+            {% endfor %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="footer">
+            AgriSmart · Smart Agriculture Management System
+            <span>Built for better farm decisions</span>
+        </footer>
+
+    </div>
+
+    <script src="{{ url_for('static',filename='js/app.js') }}"></script>
+</body>
+
+</html>
